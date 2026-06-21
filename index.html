@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bingo Nhân Sự</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral:#FF6B4A;
+    --coral-deep:#E14F2A;
+    --ink:#1B2A4A;
+    --gold:#FFC93C;
+    --mint:#2EC4B6;
+    --paper:#FFFFFF;
+    --paper-soft:#FFF4EF;
+    --line:#E7DFDA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper-soft);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:18px 16px 40px;
+  }
+
+  /* Header */
+  .banner{
+    background:var(--coral);
+    border-radius:20px;
+    padding:22px 22px 18px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 10px 24px -8px rgba(225,79,42,.45);
+  }
+  .banner::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:140px; height:140px;
+    background:var(--gold);
+    border-radius:50%;
+    opacity:.25;
+  }
+  .eyebrow{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.85;
+    margin:0 0 4px;
+  }
+  h1{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800;
+    font-size:clamp(28px,7vw,38px);
+    margin:0 0 6px;
+    line-height:1.05;
+  }
+  .banner p{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.5;
+    max-width:46ch;
+    opacity:.95;
+  }
+
+  /* Controls */
+  .controls{
+    display:flex;
+    gap:8px;
+    margin:16px 0 6px;
+    flex-wrap:wrap;
+  }
+  .name-field{
+    flex:1 1 180px;
+    display:flex;
+    align-items:center;
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:0 12px;
+  }
+  .name-field input{
+    border:none;
+    outline:none;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:11px 0;
+    width:100%;
+    background:transparent;
+    color:var(--ink);
+    font-weight:600;
+  }
+  .name-field span{font-size:13px;opacity:.55;margin-right:6px;}
+  button.btn{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:13.5px;
+    border:none;
+    border-radius:12px;
+    padding:11px 16px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+    white-space:nowrap;
+  }
+  button.btn:active{transform:scale(.96);}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-ghost{background:var(--paper);color:var(--ink);border:2px solid var(--line);}
+  .btn-primary:hover{box-shadow:0 6px 14px -6px rgba(27,42,74,.5);}
+
+  /* Status */
+  .status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:14px 2px 10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .status .lines{
+    background:var(--mint);
+    color:#fff;
+    border-radius:999px;
+    padding:4px 12px;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:13px;
+  }
+
+  /* Grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+    margin-top:6px;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio:1/1;
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, transform .1s ease;
+  }
+  .cell:hover{border-color:var(--coral);}
+  .cell .prompt{
+    font-size:clamp(9.5px,2.6vw,11.5px);
+    font-weight:600;
+    line-height:1.25;
+    color:var(--ink);
+  }
+  .cell.free{
+    background:var(--ink);
+    border-color:var(--ink);
+  }
+  .cell.free .prompt{
+    color:#fff;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:clamp(11px,2.8vw,13px);
+  }
+  .cell.filled{
+    background:var(--paper-soft);
+    border-color:var(--gold);
+  }
+  .cell.filled .prompt{opacity:0;}
+  .stamp{
+    position:absolute;
+    inset:4px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .stamp .ring{
+    width:92%;
+    height:92%;
+    border:2.5px solid var(--coral-deep);
+    border-radius:14px;
+    transform:rotate(-6deg);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1px;
+    padding:3px;
+    opacity:0;
+    transform-origin:center;
+  }
+  .cell.filled .stamp .ring{
+    animation:stampIn .28s ease forwards;
+  }
+  @keyframes stampIn{
+    0%{opacity:0; transform:rotate(-6deg) scale(1.5);}
+    70%{opacity:1; transform:rotate(-6deg) scale(.94);}
+    100%{opacity:1; transform:rotate(-6deg) scale(1);}
+  }
+  .stamp .signature{
+    font-family:'Caveat',cursive;
+    font-weight:700;
+    font-size:clamp(11px,2.9vw,14px);
+    color:var(--coral-deep);
+    line-height:1.05;
+    word-break:break-word;
+    max-width:94%;
+  }
+  .stamp .detail{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:clamp(7px,1.8vw,9px);
+    color:var(--ink);
+    opacity:.75;
+    line-height:1.15;
+    word-break:break-word;
+    max-width:94%;
+  }
+  .cell.bingo-line{
+    border-color:var(--mint);
+    box-shadow:0 0 0 2px var(--mint) inset;
+  }
+  .cell.editing{border-color:var(--ink); padding:4px;}
+  .edit-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    width:100%;
+  }
+  .cell input.edit-input{
+    width:92%;
+    border:none;
+    border-bottom:2px solid var(--line);
+    text-align:center;
+    font-family:'Inter',sans-serif;
+    font-size:10.5px;
+    font-weight:600;
+    outline:none;
+    background:transparent;
+    color:var(--ink);
+    padding:2px 0;
+  }
+  .cell input.name-input{
+    font-family:'Caveat',cursive;
+    font-size:14px;
+    border-bottom-color:var(--ink);
+  }
+  .cell input.edit-input:focus{border-bottom-color:var(--coral);}
+  .cell input.edit-input.shake{
+    border-bottom-color:var(--coral-deep);
+    animation:shake .35s ease;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-4px);}
+    75%{transform:translateX(4px);}
+  }
+  .edit-confirm{
+    margin-top:2px;
+    border:none;
+    background:var(--ink);
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:9.5px;
+    border-radius:8px;
+    padding:3px 8px;
+    cursor:pointer;
+  }
+  .edit-confirm:active{transform:scale(.94);}
+
+  /* Footer help */
+  .help{
+    margin-top:18px;
+    background:var(--paper);
+    border:2px dashed var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    font-size:13px;
+    line-height:1.55;
+  }
+  .help summary{
+    font-weight:700;
+    cursor:pointer;
+    font-family:'Baloo 2',sans-serif;
+    color:var(--ink);
+    font-size:14px;
+  }
+  .help ol{margin:10px 0 4px; padding-left:20px;}
+  .help li{margin-bottom:5px;}
+
+  /* Celebration overlay */
+  .celebrate{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(27,42,74,.55);
+    z-index:50;
+    padding:20px;
+  }
+  .celebrate.show{display:flex;}
+  .celebrate-card{
+    background:#fff;
+    border-radius:20px;
+    padding:30px 26px;
+    text-align:center;
+    max-width:320px;
+    box-shadow:0 20px 50px -12px rgba(0,0,0,.4);
+  }
+  .celebrate-card .big{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800;
+    font-size:34px;
+    color:var(--coral-deep);
+    margin:0 0 6px;
+  }
+  .celebrate-card p{margin:0 0 16px; font-size:14px; color:var(--ink); font-weight:500;}
+
+  @media print{
+    body{background:#fff;}
+    .controls,.help,.status .lines + *{display:none;}
+    .controls{display:none;}
+    .help{display:none;}
+    .banner::after{display:none;}
+    .cell:hover{border-color:var(--line);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <p class="eyebrow">Hoạt động khởi động · Bài 1</p>
+    <h1>BINGO NHÂN SỰ</h1>
+    <p>Đi tìm bạn cùng lớp khớp với từng ô, xin chữ ký của họ. Đủ 5 ô thẳng hàng (ngang/dọc/chéo) là hô to "BINGO!"</p>
+  </div>
+
+  <div class="controls">
+    <div class="name-field">
+      <span>Tên bạn:</span>
+      <input id="playerName" type="text" placeholder="Nhập tên của bạn...">
+    </div>
+    <button class="btn btn-primary" id="newCardBtn">🔀 Thẻ mới</button>
+    <button class="btn btn-ghost" id="resetBtn">↺ Đặt lại</button>
+    <button class="btn btn-ghost" id="printBtn">🖨 In thẻ</button>
+  </div>
+
+  <div class="status">
+    <span id="filledCount">0/24 ô đã điền</span>
+    <span class="lines" id="lineCount">0 dòng Bingo</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <details class="help">
+    <summary>Hướng dẫn cho Giảng viên</summary>
+    <ol>
+      <li>Bấm <b>"Thẻ mới"</b> để xáo lại bộ câu hỏi nếu muốn đổi nội dung. Mỗi sinh viên nên có 1 thẻ riêng (mở trên điện thoại hoặc bấm "In thẻ" để in giấy trước buổi học).</li>
+      <li>Phát lệnh: trong 7-10 phút, sinh viên di chuyển khắp lớp, hỏi nhau để tìm người khớp tiêu chí ở từng ô.</li>
+      <li>Khi tìm được, người đó bấm vào ô, <b>tự nhập tên mình + 1 chi tiết cụ thể</b> (web sẽ gợi ý câu hỏi cho từng ô) — cả 2 trường đều bắt buộc, không điền đủ sẽ không lưu được. Chi tiết này giúp hạn chế việc SV tự gõ bừa tên người khác mà không thực sự đi hỏi.</li>
+      <li>GV vẫn nên xác minh nhanh 1-2 ô bất kỳ trước khi công bố người thắng, để tăng tính trung thực.</li>
+      <li>Ô <b>TỰ DO</b> ở giữa luôn được tính sẵn — ai cũng có ô này.</li>
+      <li>Khi đủ 5 ô thẳng hàng (ngang, dọc hoặc chéo), web sẽ tự reo mừng — sinh viên hô to "BINGO!".</li>
+      <li>GV có thể tặng điểm cộng/quà nhỏ cho người Bingo đầu tiên, sau đó tiếp tục đến khi nhiều bạn cùng đạt.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="celebrate" id="celebrate">
+  <div class="celebrate-card">
+    <p class="big">🎉 BINGO! 🎉</p>
+    <p>Một dòng vừa hoàn thành! Hô lớn lên cho cả lớp nghe nào.</p>
+    <button class="btn btn-primary" id="closeCelebrate">Tiếp tục chơi</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<script>
+const POOL = [
+  {p:"Có người sinh cùng tháng với bạn", h:"Tháng sinh là tháng mấy?"},
+  {p:"Đã từng đi làm thêm (part-time)", h:"Đã làm công việc gì?"},
+  {p:"Biết dựng video bằng CapCut", h:"Dựng video gì gần nhất?"},
+  {p:"Có tài khoản TikTok trên 1.000 follow", h:"Tên tài khoản TikTok?"},
+  {p:"Thích chơi Liên Quân / Free Fire", h:"Tướng/nhân vật chơi nhiều nhất?"},
+  {p:"Từng thi đấu thể thao cấp trường", h:"Thi đấu môn gì?"},
+  {p:"Biết ít nhất 1 câu tiếng Hàn hoặc Nhật", h:"Câu đó nghĩa là gì?"},
+  {p:"Có anh/chị/em học cùng trường", h:"Anh/chị/em học ngành gì?"},
+  {p:"Từng làm trưởng nhóm một dự án", h:"Dự án về chủ đề gì?"},
+  {p:"Thích cà phê đen không đường", h:"Uống mấy ly mỗi tuần?"},
+  {p:"Có thể đọc 1 đoạn rap không vấp", h:"Bài rap đó tên gì?"},
+  {p:"Từng trễ deadline ít nhất 1 lần", h:"Trễ deadline môn/việc gì?"},
+  {p:"Biết sửa lỗi máy tính cơ bản", h:"Từng sửa lỗi gì?"},
+  {p:"Thích đọc sách hơn xem phim", h:"Cuốn sách yêu thích?"},
+  {p:"Đã từng đi du lịch xa một mình", h:"Đi đâu?"},
+  {p:"Có sở thích vẽ hoặc thiết kế", h:"Vẽ/thiết kế gì gần nhất?"},
+  {p:"Từng làm MC hoặc dẫn chương trình", h:"Dẫn chương trình gì?"},
+  {p:"Là con cả hoặc con một trong nhà", h:"Mấy anh chị em trong nhà?"},
+  {p:"Có thể giới thiệu bản thân bằng tiếng Anh trong 30s", h:"Thử nói 1 câu xem!"},
+  {p:"Thích thức khuya học bài hơn dậy sớm", h:"Thường thức tới mấy giờ?"},
+  {p:"Từng có video đăng mạng xã hội được nhiều người xem", h:"Video về nội dung gì?"},
+  {p:"Biết chơi một loại nhạc cụ", h:"Nhạc cụ gì?"},
+  {p:"Từng tham gia CLB/Đoàn-Hội ở trường", h:"CLB/Đoàn-Hội nào?"},
+  {p:"Có kinh nghiệm bán hàng online", h:"Bán mặt hàng gì?"},
+  {p:"Thích làm việc nhóm hơn làm việc cá nhân", h:"Vì sao?"},
+  {p:"Đã đọc xong ít nhất 1 cuốn sách kỹ năng mềm", h:"Tên sách?"},
+  {p:"Biết lập trình ít nhất 1 ngôn ngữ", h:"Ngôn ngữ gì?"},
+  {p:"Từng thuyết trình trước hơn 50 người", h:"Thuyết trình đề tài gì?"},
+  {p:"Có ước mơ khởi nghiệp riêng", h:"Ý tưởng khởi nghiệp là gì?"},
+  {p:"Thích anime hơn phim hành động", h:"Anime yêu thích?"},
+  {p:"Từng nhận học bổng hoặc giải thưởng", h:"Giải/học bổng gì?"},
+  {p:"Là người hướng nội nhưng vẫn chủ động bắt chuyện", h:"Bí quyết là gì?"}
+];
+
+const FREE_LABEL = "TỰ DO\n(ô miễn phí)";
+let board = []; // {prompt, filled, name, free}
+let completedLines = new Set();
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildBoard(){
+  const picks = shuffle(POOL).slice(0,24);
+  board = [];
+  let p = 0;
+  for(let i=0;i<25;i++){
+    if(i === 12){
+      board.push({prompt:FREE_LABEL, hint:"", filled:true, name:"", detail:"", free:true});
+    } else {
+      const item = picks[p++];
+      board.push({prompt:item.p, hint:item.h, filled:false, name:"", detail:"", free:false});
+    }
+  }
+  completedLines = new Set();
+  render();
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = "";
+  board.forEach((cell, idx) => {
+    const div = document.createElement('div');
+    div.className = 'cell' + (cell.free ? ' free' : '') + (cell.filled ? ' filled' : '');
+    div.dataset.idx = idx;
+
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt';
+    prompt.textContent = cell.prompt;
+    div.appendChild(prompt);
+
+    if(cell.filled && !cell.free){
+      const stamp = document.createElement('div');
+      stamp.className = 'stamp';
+      stamp.innerHTML = `<div class="ring">
+        <span class="signature"></span>
+        <span class="detail"></span>
+      </div>`;
+      stamp.querySelector('.signature').textContent = cell.name || "✓";
+      stamp.querySelector('.detail').textContent = cell.detail || "";
+      div.appendChild(stamp);
+    }
+
+    if(!cell.free){
+      div.addEventListener('click', () => openCell(idx));
+    }
+    grid.appendChild(div);
+  });
+  updateStatus();
+  highlightLines();
+}
+
+function openCell(idx){
+  const cell = board[idx];
+  if(cell.filled){
+    // tap again to correct / unmark
+    cell.filled = false;
+    cell.name = "";
+    cell.detail = "";
+    render();
+    return;
+  }
+  const cellEl = document.querySelector(`.cell[data-idx="${idx}"]`);
+  cellEl.classList.add('editing');
+  cellEl.innerHTML = `
+    <div class="edit-box">
+      <input class="edit-input name-input" type="text" placeholder="Tên bạn ấy..." maxlength="16">
+      <input class="edit-input detail-input" type="text" placeholder="${cell.hint}" maxlength="28">
+      <button class="edit-confirm" type="button">✓ Xong</button>
+    </div>`;
+  const nameInput = cellEl.querySelector('.name-input');
+  const detailInput = cellEl.querySelector('.detail-input');
+  const confirmBtn = cellEl.querySelector('.edit-confirm');
+  nameInput.focus();
+
+  const tryConfirm = () => {
+    const name = nameInput.value.trim();
+    const detail = detailInput.value.trim();
+    if(!name || !detail){
+      [nameInput, detailInput].forEach(inp => {
+        if(!inp.value.trim()){
+          inp.classList.add('shake');
+          setTimeout(() => inp.classList.remove('shake'), 350);
+        }
+      });
+      (name ? detailInput : nameInput).focus();
+      return;
+    }
+    cell.filled = true;
+    cell.name = name;
+    cell.detail = detail;
+    playStampSound();
+    render();
+    checkLines();
+  };
+
+  const cancelIfEmpty = () => {
+    // give a tick so click on confirm button isn't cancelled by blur first
+    setTimeout(() => {
+      if(document.activeElement !== nameInput && document.activeElement !== detailInput && document.activeElement !== confirmBtn){
+        if(!cell.filled) render();
+      }
+    }, 120);
+  };
+
+  nameInput.addEventListener('keydown', e => { if(e.key === 'Enter') detailInput.focus(); });
+  detailInput.addEventListener('keydown', e => { if(e.key === 'Enter') tryConfirm(); });
+  confirmBtn.addEventListener('click', tryConfirm);
+  nameInput.addEventListener('blur', cancelIfEmpty);
+  detailInput.addEventListener('blur', cancelIfEmpty);
+}
+
+function updateStatus(){
+  const filled = board.filter(c => c.filled && !c.free).length;
+  document.getElementById('filledCount').textContent = `${filled}/24 ô đã điền`;
+  document.getElementById('lineCount').textContent = `${completedLines.size} dòng Bingo`;
+}
+
+function getLines(){
+  const lines = [];
+  for(let r=0;r<5;r++) lines.push([0,1,2,3,4].map(c => r*5+c));
+  for(let c=0;c<5;c++) lines.push([0,1,2,3,4].map(r => r*5+c));
+  lines.push([0,6,12,18,24]);
+  lines.push([4,8,12,16,20]);
+  return lines;
+}
+
+function checkLines(){
+  const lines = getLines();
+  let newBingo = false;
+  lines.forEach((line, i) => {
+    const allFilled = line.every(idx => board[idx].filled);
+    if(allFilled && !completedLines.has(i)){
+      completedLines.add(i);
+      newBingo = true;
+    }
+  });
+  if(newBingo){
+    updateStatus();
+    highlightLines();
+    celebrate();
+  }
+}
+
+function highlightLines(){
+  document.querySelectorAll('.cell').forEach(el => el.classList.remove('bingo-line'));
+  const lines = getLines();
+  completedLines.forEach(i => {
+    lines[i].forEach(idx => {
+      const el = document.querySelector(`.cell[data-idx="${idx}"]`);
+      if(el) el.classList.add('bingo-line');
+    });
+  });
+}
+
+function celebrate(){
+  document.getElementById('celebrate').classList.add('show');
+  playWinSound();
+  if(window.confetti){
+    confetti({particleCount:120, spread:80, origin:{y:.6}, colors:['#FF6B4A','#FFC93C','#2EC4B6','#1B2A4A']});
+  }
+}
+
+document.getElementById('closeCelebrate').addEventListener('click', () => {
+  document.getElementById('celebrate').classList.remove('show');
+});
+
+/* --- simple synth sounds, no external audio files --- */
+let audioCtx;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playStampSound(){
+  try{
+    const ctx = getCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(420, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.16);
+  }catch(e){}
+}
+function playWinSound(){
+  try{
+    const ctx = getCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      const start = ctx.currentTime + i*0.11;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(start); o.stop(start + 0.34);
+    });
+  }catch(e){}
+}
+
+document.getElementById('newCardBtn').addEventListener('click', buildBoard);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  board.forEach(c => { if(!c.free){ c.filled = false; c.name = ""; }});
+  completedLines = new Set();
+  render();
+});
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+buildBoard();
+</script>
+</body>
+</html>
